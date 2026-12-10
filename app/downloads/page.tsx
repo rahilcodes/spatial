@@ -58,9 +58,9 @@ async function DownloadGrid() {
               {downloadable ? (
                 <DownloadButton id={d.id} title={d.title} />
               ) : (
-                <p className="m-0 mt-auto w-max rounded-[3px] border border-dashed border-ink/30 px-3 py-2 font-mono text-[10.5px] tracking-[.12em] text-ink/65">
-                  CLIENT TO SUPPLY
-                </p>
+                <Link href="/contact" className="hit-area mt-auto w-max text-[14px] font-semibold text-accent-hover">
+                  Request a copy →
+                </Link>
               )}
             </div>
           </Reveal>

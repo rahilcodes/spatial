@@ -23,6 +23,14 @@ export default async function AdminJobsPage() {
             </tr>
           </thead>
           <tbody>
+            {jobs.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-4 py-6 text-ink/65">
+                  No positions yet. Use &quot;+ New role&quot; to post one — it appears on the careers page
+                  straight away.
+                </td>
+              </tr>
+            )}
             {jobs.map((j) => (
               <tr key={j.id} className="border-b border-ink/10 last:border-0">
                 <td className="max-w-[360px] px-4 py-3 font-medium">
@@ -55,7 +63,8 @@ export default async function AdminJobsPage() {
         </table>
       </div>
       <p className="m-0 mt-4 font-mono text-[11px] tracking-[.08em] text-ink/65">
-        CLOSED ROLES DISAPPEAR FROM THE CAREERS PAGE BUT KEEP THEIR APPLICATIONS IN LEADS
+        &quot;+ NEW ROLE&quot; POSTS A POSITION TO THE CAREERS PAGE. CLOSED ROLES DISAPPEAR FROM THE PAGE BUT
+        KEEP THEIR APPLICATIONS IN LEADS; EDIT A CLOSED ROLE AND TICK &quot;OPEN&quot; TO PUBLISH IT AGAIN.
       </p>
     </>
   );

@@ -72,19 +72,17 @@ export default function WhoWeArePage() {
           <h2 className="display m-0 mb-12 text-[clamp(1.7rem,3.4vw,2.6rem)] font-semibold">
             A surveyed route, not a highlight reel.
           </h2>
-          <div className="flex flex-wrap gap-[clamp(32px,5vw,72px)]">
-            <div className="min-w-0 flex-[1.15_1_360px]">
-              <ol className="relative m-0 list-none p-0 pl-8 sm:pl-12">
+          <ol className="relative m-0 list-none p-0 pl-8 sm:pl-12 lg:grid lg:grid-cols-4 lg:gap-x-[clamp(24px,3vw,44px)] lg:pl-0 lg:pt-11">
             {/* survey line */}
             <div
               aria-hidden="true"
-              className="absolute bottom-2 left-[7px] top-2 w-px bg-ink/25 sm:left-[11px]"
+              className="absolute bottom-2 left-[7px] top-2 w-px bg-ink/25 sm:left-[11px] lg:bottom-auto lg:left-0 lg:right-0 lg:top-[6px] lg:h-px lg:w-auto"
             />
             {WAYPOINTS.map((w, i) => (
-              <li key={w.year} className="relative pb-12 last:pb-0">
+              <li key={w.year} className="relative pb-12 last:pb-0 lg:pb-0">
                 <span
                   aria-hidden="true"
-                  className={`absolute -left-8 top-1.5 block h-[13px] w-[13px] rotate-45 border sm:-left-12 ${
+                  className={`absolute -left-8 top-1.5 block h-[13px] w-[13px] rotate-45 border sm:-left-12 lg:-top-11 lg:left-0 ${
                     i === WAYPOINTS.length - 1
                       ? "border-accent bg-accent"
                       : "border-ink bg-bg-light"
@@ -101,23 +99,7 @@ export default function WhoWeArePage() {
                 </Reveal>
               </li>
             ))}
-              </ol>
-            </div>
-            <div className="min-w-0 flex-[1_1_300px] lg:sticky lg:top-24 lg:self-start">
-              <div className="relative h-[260px] overflow-hidden rounded-[8px] border border-ink/10 sm:h-[340px]">
-                <Image
-                  src="/assets/gen/pipeline-route.png"
-                  alt="Surveyed route with stationing ticks crossing hillshade terrain"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 520px"
-                  className="object-cover"
-                />
-              </div>
-              <p className="m-0 mt-3 font-mono text-[10.5px] tracking-[.14em] text-ink/65">
-                SURVEYED ROUTE — STATIONED &amp; QC&apos;D, THE WAY WE RUN THE COMPANY
-              </p>
-            </div>
-          </div>
+          </ol>
         </div>
       </section>
 
@@ -154,18 +136,16 @@ export default function WhoWeArePage() {
               GIS and engineering design programs spanning railroad, water, gas, pipeline, water
               resources, urban planning, and cadastral systems.
             </p>
-            <div className="relative mt-7 h-[220px] overflow-hidden rounded-[8px] border border-ink/10">
+            <div className="mt-7 overflow-hidden rounded-[8px] border border-ink/10">
               <Image
-                src="/assets/gen/parcel-map.png"
-                alt="Cadastral parcel fabric with survey monuments and road corridors"
-                fill
-                sizes="(max-width: 768px) 100vw, 520px"
-                className="object-cover"
+                src="/assets/client/domains-led.jpg"
+                alt="Domains led across multiple countries: railroad, water, gas, pipeline, water resources, urban planning, and cadastral"
+                width={965}
+                height={526}
+                sizes="(max-width: 768px) 100vw, 620px"
+                className="block h-auto w-full"
               />
             </div>
-            <p className="m-0 mt-3 font-mono text-[10.5px] tracking-[.14em] text-ink/65">
-              PARCEL FABRIC — CADASTRAL HERITAGE
-            </p>
           </div>
         </div>
       </section>

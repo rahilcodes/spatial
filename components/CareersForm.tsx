@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { OTP_HINT, useCooldown } from "@/components/useCooldown";
 
 const MAX_CV_MB = 5;
 const CV_TYPES = [".pdf", ".doc", ".docx"];
@@ -23,6 +24,17 @@ export default function CareersForm({ roles }: { roles: string[] }) {
   const [otpMsg, setOtpMsg] = useState<string | null>(null);
   const [otpErr, setOtpErr] = useState<string | null>(null);
   const [devCode, setDevCode] = useState<string | null>(null);
+  const [cooldown, startCooldown] = useCooldown();
+  const [submitErr, setSubmitErr] = useState<string | null>(null);
+
+  /** Reads a JSON reply; a non-JSON reply (gateway error page) becomes a clear message. */
+  async function readJson(res: Response): Promise<Record<string, unknown>> {
+    try {
+      return (await res.json()) as Record<string, unknown>;
+    } catch {
+      return { error: "The server didn't answer properly. Please try again in a moment." };
+    }
+  }
 
   const errCls = "text-[13px] font-medium text-[#C0392B]";
   const verified = otpStage === "verified" || !OTP_ENABLED;
@@ -34,6 +46,7 @@ export default function CareersForm({ roles }: { roles: string[] }) {
       setOtpStage("idle");
       setOtpCode("");
       setOtpMsg(null);
+      setOtpErr(null);
       setDevCode(null);
     }
   }
@@ -51,17 +64,20 @@ export default function CareersForm({ roles }: { roles: string[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, purpose: "careers", ref: email.trim().toLowerCase() }),
       });
-      const data = await res.json();
+      const data = await readJson(res);
+      if (typeof data.resendAfterSeconds === "number") startCooldown(data.resendAfterSeconds);
       if (!res.ok) {
-        setOtpErr(data.error || "Could not send code.");
+        setOtpErr(typeof data.error === "string" ? data.error : "The code could not be sent. Please try again.");
         return;
       }
       setOtpStage("code");
-      if (data.devCode) {
+      setOtpCode("");
+      if (typeof data.devCode === "string") {
         setDevCode(data.devCode);
-        setOtpMsg("Email delivery isn't configured yet — use the test code below.");
+        setOtpMsg("Email delivery isn't configured on this machine — use the test code below.");
       } else {
-        setOtpMsg(`We sent a 6-digit code to ${email}.`);
+        setDevCode(null);
+        setOtpMsg(`We sent a 6-digit code to ${email.trim()}. ${OTP_HINT}`);
       }
     } catch {
       setOtpErr("Network error — please try again.");
@@ -71,6 +87,7 @@ export default function CareersForm({ roles }: { roles: string[] }) {
   }
 
   async function verifyCode() {
+    if (otpBusy || otpCode.length < 6) return;
     setOtpErr(null);
     setOtpBusy(true);
     try {
@@ -79,9 +96,9 @@ export default function CareersForm({ roles }: { roles: string[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, code: otpCode, purpose: "careers", ref: email.trim().toLowerCase() }),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
-        setOtpErr(data.error || "Invalid code.");
+        setOtpErr(typeof data.error === "string" ? data.error : "That code didn't work. Please try again.");
         return;
       }
       setOtpStage("verified");
@@ -128,9 +145,25 @@ export default function CareersForm({ roles }: { roles: string[] }) {
     }
 
     setStatus("sending");
+    setSubmitErr(null);
     try {
       const res = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: data });
-      if (!res.ok) throw new Error(`Careers endpoint responded ${res.status}`);
+      if (res.status === 403) {
+        // The verification is no longer valid (it lasts an hour): ask for a fresh
+        // code and keep everything the applicant has typed.
+        setOtpStage("idle");
+        setOtpCode("");
+        setOtpMsg(null);
+        setOtpErr("Your email verification has expired. Please verify your email again, then submit.");
+        setStatus("idle");
+        return;
+      }
+      if (!res.ok) {
+        const body = await readJson(res);
+        setSubmitErr(typeof body.error === "string" ? body.error : null);
+        setStatus("error");
+        return;
+      }
       setStatus("sent");
       form.reset();
       setCvName("");
@@ -197,7 +230,7 @@ export default function CareersForm({ roles }: { roles: string[] }) {
                 </button>
               ) : (
                 <div className="flex flex-col gap-2.5">
-                  {otpMsg && <p className="m-0 text-[13px] text-ink/70">{otpMsg}</p>}
+                  {otpMsg && <p className="m-0 text-[13px] leading-[1.5] text-ink/70">{otpMsg}</p>}
                   {devCode && (
                     <p className="m-0 w-max rounded-[3px] border border-accent/40 bg-accent/5 px-3 py-1.5 font-mono text-[16px] tracking-[6px] text-accent-hover">
                       {devCode}
@@ -208,10 +241,19 @@ export default function CareersForm({ roles }: { roles: string[] }) {
                       type="text"
                       inputMode="numeric"
                       maxLength={6}
+                      autoComplete="one-time-code"
+                      aria-label="6-digit verification code"
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                      onKeyDown={(e) => {
+                        // Enter here verifies the code instead of submitting the whole form.
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          verifyCode();
+                        }
+                      }}
                       placeholder="000000"
-                      className="field-light !min-h-0 w-[130px] py-2 text-center font-mono text-[16px] tracking-[6px]"
+                      className="field-light !min-h-0 !w-[150px] py-2 text-center font-mono text-[16px] tracking-[6px]"
                     />
                     <button
                       type="button"
@@ -224,15 +266,15 @@ export default function CareersForm({ roles }: { roles: string[] }) {
                     <button
                       type="button"
                       onClick={sendCode}
-                      disabled={otpBusy}
-                      className="cursor-pointer border-0 bg-transparent p-0 text-[12.5px] text-ink/55 hover:text-accent-hover"
+                      disabled={otpBusy || cooldown > 0}
+                      className="cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-semibold text-accent-hover disabled:cursor-default disabled:font-normal disabled:text-ink/45"
                     >
-                      Resend
+                      {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
                     </button>
                   </div>
                 </div>
               )}
-              {otpErr && <p className={errCls}>{otpErr}</p>}
+              {otpErr && <p role="alert" className={errCls}>{otpErr}</p>}
             </div>
           )}
         </div>
@@ -280,7 +322,8 @@ export default function CareersForm({ roles }: { roles: string[] }) {
       </div>
       {status === "error" && (
         <p role="alert" className={`${errCls} sm:col-span-2`}>
-          Something went wrong submitting your application. Please email your CV to info@spatialalphabet.com.
+          {submitErr ?? "Something went wrong submitting your application."} If it keeps happening, please email your
+          CV to info@spatialalphabet.com.
         </p>
       )}
       <button

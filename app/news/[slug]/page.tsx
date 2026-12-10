@@ -77,12 +77,12 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
         </div>
       </header>
 
-      {/* Lead image — local paths go through next/image; admin-pasted external
-          URLs (e.g. Drive links) render directly since their hosts aren't
-          whitelisted for the image optimizer. */}
+      {/* Lead image — built-in site images go through next/image; images
+          uploaded in the admin (/api/media/…) and admin-pasted external URLs
+          (e.g. Drive links) render directly. */}
       <div className="bg-bg-light px-[clamp(20px,5vw,48px)] pt-[clamp(28px,4vw,52px)]">
         <div className="wrap relative h-[220px] max-w-[880px] overflow-hidden rounded-[8px] sm:h-[360px]">
-          {art.img.startsWith("/") ? (
+          {art.img.startsWith("/") && !art.img.startsWith("/api/") ? (
             <Image
               src={art.img}
               alt={art.img_alt}

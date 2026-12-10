@@ -3,18 +3,29 @@ import { notFound } from "next/navigation";
 import { getDownloadById } from "@/lib/db";
 
 const IMAGE_OPTIONS = [
+  "/assets/client/ws-lidar-distribution.jpg",
+  "/assets/client/ws-pls-cadd-profile.jpg",
+  "/assets/client/ws-ike-poleforeman.jpg",
+  "/assets/client/ws-hld-qgis.jpg",
+  "/assets/client/ws-gas-water-sewer.jpg",
+  "/assets/client/ws-traffic-control-plan.jpg",
+  "/assets/client/construction-drawing.png",
+  "/assets/client/autocad-network.png",
+  "/assets/gen/vector-map-dark.png",
+  "/assets/gen/data-heatmap.png",
+  "/assets/gen/ortho-farmland.png",
+  "/assets/gen/flow-integration.png",
+  "/assets/gen/network-graph.png",
+  "/assets/gen/city-grid-night.png",
+  "/assets/gen/globe-timezones.png",
   "/assets/gen/lidar-corridor.png",
   "/assets/gen/terrain-hillshade.png",
   "/assets/gen/sag-profile.png",
   "/assets/gen/contour-blueprint.png",
   "/assets/gen/bim-iso.png",
-  "/assets/gen/pointcloud-building.png",
-  "/assets/gen/data-heatmap.png",
   "/assets/gen/annotation-tiles.png",
-  "/assets/gen/network-graph.png",
   "/assets/gen/rail-corridor-scan.png",
   "/assets/gen/parcel-map.png",
-  "/assets/gen/ortho-farmland.png",
 ];
 
 const inputCls = "field-light";
@@ -76,7 +87,7 @@ export default async function AdminDownloadEditor({
           <select name="img" defaultValue={item?.img ?? IMAGE_OPTIONS[0]} className={inputCls}>
             {IMAGE_OPTIONS.map((o) => (
               <option key={o} value={o}>
-                {o.replace("/assets/gen/", "")}
+                {o.replace("/assets/gen/", "").replace("/assets/client/", "work sample: ")}
               </option>
             ))}
           </select>

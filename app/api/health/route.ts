@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { pingDb } from "@/lib/db";
+import { mailBudget } from "@/lib/mailer";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Deployment health check: which env vars are present (booleans only, never
- * values) and whether the database answers. Hostnames are masked in errors.
+ * values), whether the database answers, and how much of today's email
+ * allowance is used (counts only). Hostnames are masked in errors.
  */
 const has = (key: string) => Boolean(process.env[key]);
 
@@ -37,11 +39,24 @@ export async function GET() {
     db = `${err.code ?? "ERROR"}: ${sanitize(err.message)}`;
   }
 
+  const dbMs = Date.now() - started;
+
+  // Verification codes stop when the provider's daily allowance is used up
+  // (limit: null = no daily cap applies).
+  let mail: { dailyLimit: number | null; usedToday: number; remainingToday: number | null } | string;
+  try {
+    const b = await mailBudget();
+    mail = { dailyLimit: b.limit, usedToday: b.used, remainingToday: b.remaining };
+  } catch {
+    mail = "unavailable";
+  }
+
   return NextResponse.json(
     {
       ok: db === "ok",
       db,
-      dbMs: Date.now() - started,
+      dbMs,
+      mail,
       env,
       region: process.env.VERCEL_REGION ?? null,
       checkedAt: new Date().toISOString(),

@@ -32,7 +32,7 @@ export const SITE = {
 
 export type ProcessStep = { num: string; title: string; desc: string };
 
-export type ServiceItem = { title: string; desc: string };
+export type ServiceItem = { title: string; desc: string; link?: { href: string; label: string } };
 export type ServiceGroup = { title: string; intro?: string; items: ServiceItem[]; img?: string; imgAlt?: string };
 
 export type Service = {
@@ -174,17 +174,32 @@ export const SERVICES: Service[] = [
       "Every engagement is scoped across three delivery surfaces, chosen to match how a specific user group works: field crews need offline-capable mobile apps, engineering teams need desktop tools that integrate directly with CAD and structural-analysis software, and stakeholders need browser-based portals and dashboards accessible from anywhere — all on one shared API, geoprocessing, and spatial-database backbone.",
     groups: [
       {
+        title: "Product Development",
+        intro: "End-to-end product builds — architecture, UX, and deployment — hosted on Docker/Kubernetes and AWS/Azure with CI/CD delivery.",
+        items: [
+          {
+            title: "I — Integrated Utility Engineering Software",
+            desc: "Telecom and electric distribution teams traditionally rely on multiple disconnected software licenses for field capture, structural pole loading, sag-tension line design, LiDAR/GIS mapping, and CAD drafting—driving up operational overhead and manual rework. Spatial Alphabet Pvt. Ltd. eliminates this fragmentation with PoleX Pro (www.polex.pro), an all-in-one Integrated Utility Design & Engineering Software Platform accessible via authenticated login credentials. PoleX Pro unifies core capabilities inspired by PLS-CADD, PLS-POLE, O-Calc Pro, SPIDAcalc, IKE PoleForeman, QGIS, and AutoCAD 3D into a single high-speed workspace.",
+            link: { href: "https://www.polex.pro", label: "Visit PoleX Pro" },
+          },
+          {
+            title: "II — Proprietary SaaS-Based Talent Acquisition Application",
+            desc: "Spatial Alphabet Pvt. Ltd. has developed a proprietary, cloud-native SaaS Talent Acquisition application that manages the complete hiring workflow—from position advertising and AI-driven database screening through standardized online assessments, client submission tracking, and executive reporting.",
+            link: { href: "/services/talent-acquisition", label: "See Talent Acquisition" },
+          },
+        ],
+      },
+      {
         title: "Delivery surfaces & platform",
         intro: "One shared backbone under desktop, web, and mobile.",
         img: "/assets/client/appdev-architecture.png",
         imgAlt: "Shared architecture underlying desktop, web, and mobile application builds",
         items: [
+          { title: "Automation with AI/ML", desc: "On-device and cloud AI/ML for defect detection, GeoAI feature matching and classification during conflation, and automated QA/QC — cutting manual review across the engineering and geospatial pipelines." },
           { title: "Desktop (ESRI, QGIS Customizations)", desc: "Native ArcGIS Pro add-ins (ArcGIS Pro SDK, .NET, Python) and QGIS plugins that automate geoprocessing, batch validation, and format conversion via ArcPy — integrating directly with PLS-CADD, PLS-POLE, SPIDAcalc, and O-Calc Pro APIs, extending to 3D digital-twin authoring." },
           { title: "Web Apps", desc: "Enterprise-grade interactive web applications and dashboards built with React, Next.js, and the ArcGIS Maps SDK for JavaScript — including PWA offline patterns, AI copilot interfaces, and in-browser 3D digital-twin viewers with CesiumJS and WebGL." },
           { title: "Mobile Apps", desc: "Offline-capable field apps built with Flutter, React Native, and the ArcGIS Maps SDK for Native Apps, with high-accuracy GNSS, AR overlays for buried/overhead assets, and on-device AI (TensorFlow Lite, Core ML) that flags defects the moment a photo is captured." },
           { title: "Big Data Analytics", desc: "Large-scale processing and analytics pipelines over infrastructure and geospatial datasets, surfaced through ArcGIS Dashboards and executive reporting — pattern detection and predictive insight, not static reports." },
-          { title: "Automation with AI/ML", desc: "On-device and cloud AI/ML for defect detection, GeoAI feature matching and classification during conflation, and automated QA/QC — cutting manual review across the engineering and geospatial pipelines." },
-          { title: "Product Development", desc: "End-to-end product builds — architecture, UX, and deployment — hosted on Docker/Kubernetes and AWS/Azure with CI/CD delivery." },
           { title: "Custom Software Solutions", desc: "Bespoke software tailored to your workflows and integrations, built on the same FastAPI/Django REST, GraphQL, and Node.js backend shared across every Spatial Alphabet product." },
         ],
       },
@@ -198,7 +213,7 @@ export const SERVICES: Service[] = [
     industries: ["Electrical Utilities", "Telecommunications", "Government & Public Sector", "Transportation"],
     metaTitle: "Geospatial Application Development | Spatial Alphabet",
     metaDescription:
-      "Desktop (ESRI/QGIS), web, and mobile apps plus big-data analytics, AI/ML automation, product development, and custom software — one shared spatial backbone.",
+      "Product development (PoleX Pro, SaaS talent acquisition), AI/ML automation, desktop, web, and mobile apps, big-data analytics, and custom software.",
   },
   {
     slug: "talent-acquisition",
@@ -218,13 +233,22 @@ export const SERVICES: Service[] = [
     groups: [
       {
         title: "Technology-Driven Recruiting",
-        intro: "AI-assisted sourcing and a continuously refreshed pipeline of 500+ active candidates.",
+        intro: "AI-assisted sourcing and a continuously refreshed pipeline of active candidates.",
         img: "/assets/client/talent-banner.jpg",
         imgAlt: "Spatial Alphabet Talent Acquisition — end-to-end recruitment across the US and India",
         items: [
           { title: "AI candidate matching", desc: "Best-fit profiles surfaced from the pipeline in minutes rather than days, with multi-channel active sourcing across LinkedIn, Naukri, GitHub, and referral networks." },
           { title: "ATS-integrated pipeline", desc: "Full visibility into candidate stage, feedback, and timeline, with standardized role-specific technical assessments before client submission." },
           { title: "Cross-timezone coordination", desc: "Video interviews and delivery coordinated across US and India time zones." },
+        ],
+      },
+      {
+        title: "Proprietary SaaS-Based Talent Acquisition Application",
+        intro: "Spatial Alphabet Pvt. Ltd. has developed a proprietary, cloud-native SaaS Talent Acquisition application that manages the complete hiring workflow—from position advertising and AI-driven database screening through standardized online assessments, client submission tracking, and executive reporting.",
+        items: [
+          { title: "Position Advertising & AI-Powered Talent Database Screening", desc: "Automates multi-channel job advertising and centralizes candidate profiles into a searchable talent repository powered by semantic AI search and automated resume-to-JD matching to surface qualified specialists rapidly." },
+          { title: "Online Assessment Tests with Practo Standards", desc: "Administers structured online technical and domain assessment tests built to Practo standards—ensuring objective, auditable candidate validation prior to client submission." },
+          { title: "Client Account Creation, Trackers, Submissions & KPI Analytics", desc: "Provides dedicated client account creation with live candidate trackers and submission management, alongside real-time reporting dashboards covering recruitment funnel metrics, source effectiveness, and recruiter KPIs." },
         ],
       },
       {
@@ -244,7 +268,7 @@ export const SERVICES: Service[] = [
           { title: "Staff Augmentation", desc: "Vetted specialists — GIS, AI/ML, engineering, full-stack — extending your team via our Hyderabad ODC under Retainer, Fixed Bid, Contract-to-Hire, or Staff Aug models." },
           { title: "Strategic Workforce Planning", desc: "Planning hiring pipeline and capacity ahead of project need across 12+ hiring domains." },
           { title: "Employer Branding", desc: "Positioning your roles and teams to attract scarce, niche technical talent in competitive markets." },
-          { title: "Active Candidate Sourcing", desc: "Multi-channel outreach feeding a continuously refreshed pipeline of 500+ active candidates." },
+          { title: "Active Candidate Sourcing", desc: "Multi-channel outreach feeding a continuously refreshed pipeline of active candidates." },
           { title: "Executive Search", desc: "Leadership-level hiring run through the same structured screening and reference verification as every placement." },
           { title: "Recruitment Process Outsourcing (RPO)", desc: "A fully managed, outsourced hiring function delivered as a single dedicated engagement." },
         ],
@@ -262,6 +286,7 @@ export const SERVICES: Service[] = [
       "End-to-end US + India recruitment: AI candidate matching, four-stage vetting, staff augmentation, workforce planning, executive search, and RPO.",
   },
 ];
+export type IndustryFigure = { src: string; w: number; h: number; alt: string; caption: string };
 export type Industry = {
   slug: string;
   name: string;
@@ -269,6 +294,8 @@ export type Industry = {
   img: string;
   alt: string;
   caption: string;
+  /** Client work-product figures shown on Who We Serve (the home strip keeps `img`). */
+  work?: IndustryFigure[];
   narrative: string[];
   help: { title: string; desc: string }[];
 };
@@ -281,6 +308,11 @@ export const INDUSTRIES: Industry[] = [
     img: "/assets/ind-utilities.png",
     alt: "High-voltage transmission corridor at dusk",
     caption: "Transmission and distribution networks — the structural and clearance work behind a global grid super-cycle.",
+    work: [
+      { src: "/assets/client/ws-lidar-distribution.jpg", w: 1600, h: 762, alt: "LiDAR point-cloud view of an electric distribution pole with classified conductors", caption: "Electric utility distribution — LiDAR view" },
+      { src: "/assets/client/ws-pls-cadd-profile.jpg", w: 1246, h: 802, alt: "PLS-CADD sheet view with the plan and profile of a power line", caption: "PLS-CADD profile — sheet view" },
+      { src: "/assets/client/ws-ike-poleforeman.jpg", w: 1381, h: 696, alt: "IKE PoleForeman pole-loading form beside a 3D pole model", caption: "Electric utility — IKE PoleForeman" },
+    ],
     narrative: [
       "Grid infrastructure is in the middle of a global super-cycle: aging transmission and distribution networks are being rebuilt at the same time they must absorb record renewable capacity and surging demand from data centres and electrification. Spatial Alphabet supports utilities through exactly this build-out — with Pole Loading Analysis, PLS-CADD/PLS-POLE transmission and distribution engineering, AutoCAD network design, and LiDAR-based vegetation-clearance monitoring.",
       "Because Spatial Alphabet already runs a Hyderabad Offshore Development Center alongside its Texas headquarters, it is structurally positioned to deliver in US hours, Middle East/UK overlap, and India-domestic — capturing a $1.5 trillion global cycle from a single team, without standing up separate regional operations.",
@@ -298,6 +330,9 @@ export const INDUSTRIES: Industry[] = [
     img: "/assets/ind-urban.png",
     alt: "Dense urban network aerial view",
     caption: "Dense urban corridors — the fiber and 5G networks behind global connectivity build-out.",
+    work: [
+      { src: "/assets/client/ws-hld-qgis.jpg", w: 1379, h: 721, alt: "Fiber network high-level design in QGIS over aerial imagery, with serving areas, conduit, and enclosures", caption: "High-level design (HLD) in QGIS" },
+    ],
     narrative: [
       "Fiber and 5G build-out is accelerating on every continent, driven by government subsidy programmes racing to close rural connectivity gaps and by AI/data-centre demand pulling fiber capacity toward hyperscale sites. Spatial Alphabet's Pole Loading Analysis, HLD/LLD fiber network design, and permitting-through-make-ready workflow map directly onto this wave of construction.",
       "The same bottleneck shows up in every market — the US and UK closing last-mile gaps, India connecting its last unconnected villages, the Middle East building 5G corridors from scratch: subsidy dollars and licenses are released faster than networks can be structurally engineered, staked, and permitted. That is the layer Spatial Alphabet operates in, run locally in each market.",
@@ -315,6 +350,9 @@ export const INDUSTRIES: Industry[] = [
     img: "/assets/ind-oilgas.png",
     alt: "Pipeline facility aerial view",
     caption: "Corridor mapping and encroachment monitoring — capability built to extend from utility and telecom work into pipeline corridors.",
+    work: [
+      { src: "/assets/client/ws-gas-water-sewer.jpg", w: 1600, h: 1020, alt: "Aerial plan sheet of a road corridor with gas, water, and sewer lines drawn over it", caption: "Gas, water & sewer lines" },
+    ],
     narrative: [
       "Even as power grids electrify, pipeline and midstream infrastructure is being expanded at record pace to move gas to LNG export terminals and gas-fired power plants feeding data-centre demand. Spatial Alphabet's corridor mapping, LiDAR-based encroachment monitoring, and legacy-drawing digitization are directly transferable to this build-out.",
       "US shale-linked pipeline expansion, Gulf state megaprojects, UK institutional asset transfers, and India's National Gas Grid all reduce to the same three services: corridor mapping, encroachment monitoring, and legacy-asset digitization. This is where our electrical-utility and telecom track record points next — the same Hyderabad-and-Texas delivery model, built to extend into pipeline corridors the moment a first reference project closes the gap.",
@@ -332,6 +370,9 @@ export const INDUSTRIES: Industry[] = [
     img: "/assets/ind-transport.png",
     alt: "Rail corridor aerial view",
     caption: "Utility-conflict mapping — the corridor knowledge that keeps highway, rail, and freight projects from stalling.",
+    work: [
+      { src: "/assets/client/ws-traffic-control-plan.jpg", w: 1381, h: 596, alt: "Traffic control plan drawing for an underground permit, with handholes and bored duct", caption: "Traffic control plan (TCP) — underground permit" },
+    ],
     narrative: [
       "Road, rail, and freight infrastructure is being rebuilt worldwide at a scale that constantly intersects utility and telecom corridors — meaning every highway widening, rail electrification, or freight-corridor project needs the same utility-conflict mapping and legacy-drawing digitization Spatial Alphabet already applies to electrical and telecom clients.",
       "Almost none of it can be built without first knowing what utility and telecom infrastructure already occupies the corridor — routinely the reason projects stall. That is the exact problem Spatial Alphabet already solves, approached from the other direction: capability being extended into the sector as the reference project is won.",
@@ -489,71 +530,29 @@ export type Job = {
   skills: string[];
 };
 
-export const JOBS: Job[] = [
-  {
-    slug: "gis-analyst-developer",
-    title: "GIS Analyst / Developer",
-    office: "Hyderabad, India",
-    type: "Full-time",
-    blurb:
-      "Produce and automate GIS deliverables across utility, government, and transportation programs — ArcGIS, QGIS, FME, and Python scripting against real production specs.",
-    skills: ["Esri ArcGIS", "QGIS", "FME", "Python", "PostGIS"],
-  },
-  {
-    slug: "pls-cadd-engineering-designer",
-    title: "PLS-CADD Engineering Designer",
-    office: "Hyderabad, India",
-    type: "Full-time",
-    blurb:
-      "Model transmission and distribution lines in PLS-CADD, run pole loading in O-Calc Pro and SPIDA Calc, and deliver construction-ready design packages for US utilities.",
-    skills: ["PLS-CADD", "O-Calc Pro", "SPIDA Calc", "AutoCAD", "NESC"],
-  },
-  {
-    slug: "bim-revit-modeler",
-    title: "BIM / Revit Modeler",
-    office: "Hyderabad, India",
-    type: "Full-time",
-    blurb:
-      "Build architectural, structural, and MEP models at LOD 200–400 and drive clash-free coordination in Navisworks for US infrastructure projects.",
-    skills: ["Autodesk Revit", "Navisworks", "MEP", "Scan-to-BIM"],
-  },
-  {
-    slug: "ai-ml-engineer",
-    title: "AI / ML Engineer",
-    office: "Hyderabad, India",
-    type: "Full-time",
-    blurb:
-      "Design and productionize ML models for feature extraction, change detection, and annotation QA on large geospatial datasets.",
-    skills: ["Python", "TensorFlow", "Computer vision", "ML pipelines"],
-  },
-  {
-    slug: "talent-acquisition-specialist",
-    title: "Talent Acquisition Specialist",
-    office: "Keller, TX / Hyderabad, India",
-    type: "Full-time",
-    blurb:
-      "Source and screen GIS, engineering design, and software candidates against production-tested work samples for client placements and internal teams.",
-    skills: ["Technical recruiting", "GIS/AEC talent", "Screening design"],
-  },
-];
+/**
+ * No positions are seeded: roles are added (and removed) by the client in
+ * /admin/jobs as and when they open. Keep this empty so closed roles can never
+ * come back through the first-run seed or the database-unreachable fallback.
+ */
+export const JOBS: Job[] = [];
 
 export type DownloadItem = {
   title: string;
   img: string;
   kind: string;
   desc: string;
-  pending: boolean;
 };
 
 export const DOWNLOADS: DownloadItem[] = [
-  { img: "/assets/gen/lidar-corridor.png", title: "Spatial Alphabet Capability Deck", kind: "PDF · DECK", desc: "Company overview, service lines, delivery model, and QC protocol in one briefing document.", pending: true },
-  { img: "/assets/gen/terrain-hillshade.png", title: "AI-Powered Geospatial — One-Pager", kind: "PDF · SERVICE", desc: "Scope, tools, and delivery standards for geospatial data services.", pending: true },
-  { img: "/assets/gen/sag-profile.png", title: "Engineering Design — One-Pager", kind: "PDF · SERVICE", desc: "T&D design, pole loading, and make-ready capabilities at a glance.", pending: true },
-  { img: "/assets/gen/bim-iso.png", title: "BIM Modeling — One-Pager", kind: "PDF · SERVICE", desc: "Modeling standards, LOD range, and coordination workflow summary.", pending: true },
-  { img: "/assets/gen/annotation-tiles.png", title: "Big Data & AI Annotation — One-Pager", kind: "PDF · SERVICE", desc: "Annotation accuracy protocol and pipeline capabilities.", pending: true },
-  { img: "/assets/gen/rail-corridor-scan.png", title: "Case Study — Utility Corridor Program", kind: "PDF · CASE STUDY", desc: "How a 400-mile LiDAR classification program shipped with zero rework.", pending: true },
-  { img: "/assets/gen/parcel-map.png", title: "Case Study — Parcel Modernization", kind: "PDF · CASE STUDY", desc: "County land-records modernization from paper archive to parcel fabric.", pending: true },
-  { img: "/assets/gen/contour-blueprint.png", title: "Pilot Program Brief", kind: "PDF · PROGRAM", desc: "How a scoped pilot works: timeline, deliverables, and evaluation criteria.", pending: true },
+  { img: "/assets/gen/vector-map-dark.png", title: "Spatial Alphabet Capability Deck", kind: "PDF · DECK", desc: "Company overview, service lines, delivery model, and QC protocol in one briefing document." },
+  { img: "/assets/client/ws-hld-qgis.jpg", title: "AI-Powered Geospatial — One-Pager", kind: "PDF · SERVICE", desc: "Scope, tools, and delivery standards for geospatial data services." },
+  { img: "/assets/client/ws-pls-cadd-profile.jpg", title: "Engineering Design — One-Pager", kind: "PDF · SERVICE", desc: "T&D design, pole loading, and make-ready capabilities at a glance." },
+  { img: "/assets/client/construction-drawing.png", title: "BIM Modeling — One-Pager", kind: "PDF · SERVICE", desc: "Modeling standards, LOD range, and coordination workflow summary." },
+  { img: "/assets/gen/data-heatmap.png", title: "Big Data & AI Annotation — One-Pager", kind: "PDF · SERVICE", desc: "Annotation accuracy protocol and pipeline capabilities." },
+  { img: "/assets/client/ws-lidar-distribution.jpg", title: "Case Study — Utility Corridor Program", kind: "PDF · CASE STUDY", desc: "How a 400-mile LiDAR classification program shipped with zero rework." },
+  { img: "/assets/gen/ortho-farmland.png", title: "Case Study — Parcel Modernization", kind: "PDF · CASE STUDY", desc: "County land-records modernization from paper archive to parcel fabric." },
+  { img: "/assets/gen/flow-integration.png", title: "Pilot Program Brief", kind: "PDF · PROGRAM", desc: "How a scoped pilot works: timeline, deliverables, and evaluation criteria." },
 ];
 
 export const TRUSTED_BY = [

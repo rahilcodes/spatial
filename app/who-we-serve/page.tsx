@@ -62,20 +62,50 @@ export default function WhoWeServePage() {
                 {ind.name}
               </h2>
               <p className="m-0 mb-6 max-w-[52ch] text-[16px] leading-[1.65] text-ink/75">{ind.line}</p>
-              <figure className="m-0">
-                <div className="relative mb-2 h-[240px] max-w-[540px] overflow-hidden rounded-[8px] border border-ink/10">
-                  <Image
-                    src={ind.img}
-                    alt={ind.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 540px"
-                    className="object-cover"
-                  />
+              {ind.work ? (
+                /* Client work product, shown whole (never cropped): the lead figure
+                   spans the column, any further ones sit side by side below it. */
+                <div className="grid max-w-[540px] grid-cols-2 gap-x-3 gap-y-4">
+                  {ind.work.map((f, k) => (
+                    <figure key={f.src} className={`m-0 min-w-0 ${k === 0 || ind.work!.length === 2 ? "col-span-2" : ""}`}>
+                      <a
+                        href={f.src}
+                        target="_blank"
+                        rel="noopener"
+                        title="Open the full-size image"
+                        className="block overflow-hidden rounded-[8px] border border-ink/10 bg-white"
+                      >
+                        <Image
+                          src={f.src}
+                          alt={f.alt}
+                          width={f.w}
+                          height={f.h}
+                          sizes={k === 0 ? "(max-width: 768px) 100vw, 540px" : "(max-width: 768px) 50vw, 270px"}
+                          className="block h-auto w-full"
+                        />
+                      </a>
+                      <figcaption className="m-0 mt-2 font-mono text-[10.5px] leading-relaxed tracking-[.06em] text-ink/60">
+                        {f.caption}
+                      </figcaption>
+                    </figure>
+                  ))}
                 </div>
-                <figcaption className="m-0 max-w-[540px] font-mono text-[10.5px] leading-relaxed tracking-[.06em] text-ink/60">
-                  {ind.caption}
-                </figcaption>
-              </figure>
+              ) : (
+                <figure className="m-0">
+                  <div className="relative mb-2 h-[240px] max-w-[540px] overflow-hidden rounded-[8px] border border-ink/10">
+                    <Image
+                      src={ind.img}
+                      alt={ind.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 540px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <figcaption className="m-0 max-w-[540px] font-mono text-[10.5px] leading-relaxed tracking-[.06em] text-ink/60">
+                    {ind.caption}
+                  </figcaption>
+                </figure>
+              )}
             </Reveal>
             <div className="min-w-0 flex-[1.05_1_360px]">
               <div className="mb-8 flex flex-col gap-4">

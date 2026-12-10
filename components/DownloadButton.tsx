@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OTP_HINT, useCooldown } from "@/components/useCooldown";
 
 const OTP_ENABLED = (process.env.NEXT_PUBLIC_OTP_ENABLED ?? "true").toLowerCase() !== "false";
 
@@ -13,6 +14,16 @@ export default function DownloadButton({ id, title }: { id: number; title: strin
   const [error, setError] = useState<string | null>(null);
   const [devCode, setDevCode] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [cooldown, startCooldown] = useCooldown();
+
+  /** Reads a JSON reply; a non-JSON reply (gateway error page) becomes a clear message. */
+  async function readJson(res: Response): Promise<Record<string, unknown>> {
+    try {
+      return (await res.json()) as Record<string, unknown>;
+    } catch {
+      return { error: "The server didn't answer properly. Please try again in a moment." };
+    }
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -35,8 +46,8 @@ export default function DownloadButton({ id, title }: { id: number; title: strin
     setOpen(true);
   }
 
-  async function requestCode(e: React.FormEvent) {
-    e.preventDefault();
+  async function requestCode(e?: React.FormEvent) {
+    e?.preventDefault();
     setBusy(true);
     setError(null);
     try {
@@ -45,19 +56,20 @@ export default function DownloadButton({ id, title }: { id: number; title: strin
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, purpose: "download", ref: String(id) }),
       });
-      const data = await res.json();
+      const data = await readJson(res);
+      if (typeof data.resendAfterSeconds === "number") startCooldown(data.resendAfterSeconds);
       if (!res.ok) {
-        setError(data.error || "Something went wrong.");
+        setError(typeof data.error === "string" ? data.error : "The code could not be sent. Please try again.");
         return;
       }
       setStage("code");
-      if (data.devCode) {
+      setCode("");
+      if (typeof data.devCode === "string") {
         setDevCode(data.devCode);
-        setNotice("Email delivery isn't configured yet — use the test code below.");
-      } else if (data.delivered) {
-        setNotice(`We sent a 6-digit code to ${email}. Enter it below.`);
+        setNotice("Email delivery isn't configured on this machine — use the test code below.");
       } else {
-        setNotice("Enter the 6-digit code.");
+        setDevCode(null);
+        setNotice(`We sent a 6-digit code to ${email.trim()}. ${OTP_HINT}`);
       }
     } catch {
       setError("Network error — please try again.");
@@ -76,9 +88,9 @@ export default function DownloadButton({ id, title }: { id: number; title: strin
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, code, purpose: "download", ref: String(id) }),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
-        setError(data.error || "Invalid code.");
+        setError(typeof data.error === "string" ? data.error : "That code didn't work. Please try again.");
         return;
       }
       setOpen(false);
@@ -142,7 +154,7 @@ export default function DownloadButton({ id, title }: { id: number; title: strin
                     className="field-light"
                   />
                 </label>
-                {error && <p className="m-0 text-[13px] font-medium text-[#C0392B]">{error}</p>}
+                {error && <p role="alert" className="m-0 text-[13px] font-medium text-[#C0392B]">{error}</p>}
                 <button type="submit" disabled={busy} className="btn-solid btn-solid--invert mt-1 justify-center border-0 disabled:opacity-60">
                   {busy ? "Sending…" : "Send code"}
                 </button>
@@ -164,25 +176,36 @@ export default function DownloadButton({ id, title }: { id: number; title: strin
                     maxLength={6}
                     required
                     autoFocus
+                    autoComplete="one-time-code"
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                     className="field-light text-center font-mono text-[18px] tracking-[6px]"
                   />
                 </label>
-                {error && <p className="m-0 text-[13px] font-medium text-[#C0392B]">{error}</p>}
-                <button type="submit" disabled={busy} className="btn-solid btn-solid--invert mt-1 justify-center border-0 disabled:opacity-60">
+                {error && <p role="alert" className="m-0 text-[13px] font-medium text-[#C0392B]">{error}</p>}
+                <button type="submit" disabled={busy || code.length < 6} className="btn-solid btn-solid--invert mt-1 justify-center border-0 disabled:opacity-60">
                   {busy ? "Verifying…" : "Verify & download"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStage("email");
-                    setError(null);
-                  }}
-                  className="cursor-pointer border-0 bg-transparent p-0 text-[12.5px] text-ink/55 hover:text-accent-hover"
-                >
-                  ← Use a different email
-                </button>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStage("email");
+                      setError(null);
+                    }}
+                    className="cursor-pointer border-0 bg-transparent p-0 text-[12.5px] text-ink/55 hover:text-accent-hover"
+                  >
+                    ← Use a different email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => requestCode()}
+                    disabled={busy || cooldown > 0}
+                    className="cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-semibold text-accent-hover disabled:cursor-default disabled:font-normal disabled:text-ink/45"
+                  >
+                    {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
+                  </button>
+                </div>
               </form>
             )}
           </div>

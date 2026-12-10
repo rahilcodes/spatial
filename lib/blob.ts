@@ -10,6 +10,12 @@ export async function uploadBlob(prefix: string, file: File): Promise<string> {
   return url;
 }
 
+/** Uploads a file and returns its pathname inside the store, e.g. "news/photo-AbC123.jpg". */
+export async function uploadBlobPath(prefix: string, file: File): Promise<string> {
+  const url = await uploadBlob(prefix, file);
+  return decodeURIComponent(new URL(url).pathname).replace(/^\/+/, "");
+}
+
 /** Reads a private blob for streaming through an authenticated route. */
 export async function getBlobStream(
   urlOrPathname: string

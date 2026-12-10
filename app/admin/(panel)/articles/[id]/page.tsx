@@ -59,12 +59,23 @@ export default async function AdminArticleEditor({
           ← Back to list
         </Link>
       </div>
-      {error === "required" && (
+      {error && (
         <p role="alert" className="m-0 mb-4 rounded-[3px] border border-[#C0392B]/40 bg-[#C0392B]/5 px-3 py-2 text-[13.5px] text-[#C0392B]">
-          Title and body are required.
+          {error === "required"
+            ? "Title and body are required."
+            : error === "imagetype"
+              ? "The lead image must be a JPG, PNG, WEBP or GIF file. Nothing was saved — please re-enter your changes."
+              : error === "imagesize"
+                ? "The lead image must be under 4 MB. Nothing was saved — please re-enter your changes."
+                : "The image could not be uploaded. Nothing was saved — please try again."}
         </p>
       )}
-      <form method="post" action="/api/admin/articles" className="grid max-w-[880px] grid-cols-1 gap-4 sm:grid-cols-2">
+      <form
+        method="post"
+        action="/api/admin/articles"
+        encType="multipart/form-data"
+        className="grid max-w-[880px] grid-cols-1 gap-4 sm:grid-cols-2"
+      >
         {article && <input type="hidden" name="id" value={article.id} />}
         <label className={`${labelCls} sm:col-span-2`}>
           TITLE
@@ -96,7 +107,21 @@ export default async function AdminArticleEditor({
         </label>
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label className={labelCls}>
-            LEAD IMAGE — PASTE AN IMAGE URL OR GOOGLE DRIVE SHARE LINK, OR PICK A BUILT-IN
+            LEAD IMAGE — UPLOAD FROM YOUR COMPUTER (JPG, PNG, WEBP OR GIF, MAX 4 MB)
+            <input
+              type="file"
+              name="image_file"
+              accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
+              className={`${inputCls} cursor-pointer pt-[10px] file:mr-4 file:cursor-pointer file:rounded-[2px] file:border-0 file:bg-navy-btn file:px-3.5 file:py-1.5 file:text-[13px] file:font-semibold file:text-bg-light`}
+            />
+          </label>
+          <p className="m-0 font-mono text-[10.5px] leading-relaxed tracking-[.04em] text-ink/65">
+            AN UPLOADED FILE REPLACES THE CURRENT IMAGE. LEAVE EMPTY TO KEEP THE IMAGE BELOW.
+          </p>
+        </div>
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className={labelCls}>
+            …OR PASTE AN IMAGE URL / GOOGLE DRIVE SHARE LINK, OR PICK A BUILT-IN
             <input
               type="text"
               name="img"

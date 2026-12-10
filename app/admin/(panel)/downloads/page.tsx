@@ -37,7 +37,7 @@ export default async function AdminDownloadsPage() {
                   ) : d.url ? (
                     <span className="text-accent-hover">LINK</span>
                   ) : (
-                    <span className="text-ink/50">CLIENT TO SUPPLY</span>
+                    <span className="text-ink/50">NO FILE YET</span>
                   )}
                 </td>
                 <td className="px-4 py-3 font-mono text-[10.5px] tracking-[.08em]">
@@ -63,7 +63,7 @@ export default async function AdminDownloadsPage() {
         </table>
       </div>
       <p className="m-0 mt-4 font-mono text-[11px] tracking-[.08em] text-ink/65">
-        UPLOAD A PDF OR PASTE A LINK. ITEMS WITH NEITHER SHOW &quot;CLIENT TO SUPPLY&quot; ON THE PUBLIC PAGE.
+        UPLOAD A PDF OR PASTE A LINK. ITEMS WITH NEITHER SHOW A &quot;REQUEST A COPY&quot; LINK TO THE CONTACT PAGE.
       </p>
     </>
   );

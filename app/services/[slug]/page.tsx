@@ -141,7 +141,27 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
                           className="grid grid-cols-1 gap-1 border-t border-ink/15 py-4 sm:grid-cols-[minmax(180px,260px)_1fr] sm:gap-6"
                         >
                           <h4 className="display m-0 text-[15.5px] font-semibold leading-snug">{it.title}</h4>
-                          <p className="m-0 text-[14.5px] leading-[1.6] text-ink/70">{it.desc}</p>
+                          <div>
+                            <p className="m-0 text-[14.5px] leading-[1.6] text-ink/70">{it.desc}</p>
+                            {it.link &&
+                              (it.link.href.startsWith("/") ? (
+                                <Link
+                                  href={it.link.href}
+                                  className="hit-area mt-2.5 inline-block text-[13.5px] font-semibold text-accent-hover"
+                                >
+                                  {it.link.label} →
+                                </Link>
+                              ) : (
+                                <a
+                                  href={it.link.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="hit-area mt-2.5 inline-block text-[13.5px] font-semibold text-accent-hover"
+                                >
+                                  {it.link.label} ↗
+                                </a>
+                              ))}
+                          </div>
                         </div>
                       ))}
                       <div className="border-t border-ink/15" />

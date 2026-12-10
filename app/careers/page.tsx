@@ -23,7 +23,7 @@ type JobItem = {
 export const metadata: Metadata = {
   title: "Careers",
   description:
-    "Join Spatial Alphabet in Keller, TX or Hyderabad, India — GIS, PLS-CADD design, BIM/Revit, AI/ML, and talent acquisition roles on first-time-right teams.",
+    "Careers at Spatial Alphabet in Keller, TX and Hyderabad, India — first-time-right teams across GIS, engineering design, BIM, AI/ML, and software. Send us your CV.",
   alternates: { canonical: "/careers" },
 };
 
@@ -74,19 +74,21 @@ async function RolesAndApply() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingSchema) }}
-      />
+      {jobs.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingSchema) }}
+        />
+      )}
 
       {/* Open roles */}
       <section className="bg-bg-light-2 px-[clamp(20px,5vw,48px)] py-[clamp(56px,8vw,96px)]">
         <div className="wrap">
           <p className="eyebrow m-0 mb-2 text-accent-hover">OPEN ROLES</p>
-          <h2 className="display m-0 mb-8 text-[clamp(1.6rem,3vw,2.4rem)] font-semibold">
+          <h2 className={`display m-0 text-[clamp(1.6rem,3vw,2.4rem)] font-semibold ${jobs.length > 0 ? "mb-8" : "mb-4"}`}>
             {jobs.length > 0 ? `${jobs.length} way${jobs.length === 1 ? "" : "s"} in.` : "No open roles right now."}
           </h2>
-          <div>
+          <div className={jobs.length === 0 ? "hidden" : undefined}>
             {jobs.map((j, i) => (
               <Reveal key={j.slug} delay={i * 30} className="border-t border-ink/15 py-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
@@ -110,9 +112,9 @@ async function RolesAndApply() {
             <div className="border-t border-ink/15" />
           </div>
           {jobs.length === 0 && (
-            <p className="m-0 mt-6 max-w-[60ch] text-[15px] leading-[1.6] text-ink/70">
-              We still review every strong CV — send a general application below and we&apos;ll keep
-              it on file for the next opening.
+            <p className="m-0 max-w-[60ch] text-[15.5px] leading-[1.65] text-ink/70">
+              New positions are posted here as they open. We still review every strong CV — send a
+              general application below and we&apos;ll keep it on file for the next opening.
             </p>
           )}
         </div>
@@ -126,8 +128,9 @@ async function RolesAndApply() {
             Send us your CV.
           </h2>
           <p className="m-0 mb-8 text-[15.5px] leading-[1.6] text-ink/70">
-            Attach your CV and tell us which role fits. We review every application and reply
-            within one week.
+            {jobs.length > 0
+              ? "Attach your CV and tell us which role fits. We review every application and reply within one week."
+              : "Attach your CV and tell us what you do best. We review every application and keep it on file for the next opening."}
           </p>
           <div className="relative">
             <CareersForm roles={jobs.map((j) => j.title)} />

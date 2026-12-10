@@ -3,6 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { textToBody, slugify } from "@/lib/article-body";
 import { deleteArticle, getArticle, getArticleById, upsertArticle } from "@/lib/db";
+import { uploadBlobPath } from "@/lib/blob";
+
+// Vercel caps a request at 4.5 MB, so keep uploaded lead images comfortably under it.
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const IMAGE_EXT = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
 
 /**
  * Accepts a local path, any http(s) image URL, or a Google Drive share link.
@@ -67,6 +72,21 @@ export async function POST(req: NextRequest) {
   const clash = await getArticle(slug);
   if (clash && clash.id !== id) slug = `${slug}-${Date.now() % 10000}`;
 
+  // Lead image: an uploaded file wins over the URL / built-in field.
+  let img = normalizeImageUrl(String(data.get("img") || ""));
+  const imageFile = data.get("image_file");
+  if (imageFile instanceof File && imageFile.size > 0) {
+    const ext = `.${imageFile.name.split(".").pop()?.toLowerCase()}`;
+    const back = (code: string) => NextResponse.redirect(new URL(`/admin/articles/${id ?? "new"}?error=${code}`, req.url), 303);
+    if (!IMAGE_EXT.includes(ext) || !imageFile.type.startsWith("image/")) return back("imagetype");
+    if (imageFile.size > MAX_IMAGE_BYTES) return back("imagesize");
+    try {
+      img = `/api/media/${await uploadBlobPath("news", imageFile)}`;
+    } catch {
+      return back("imageupload");
+    }
+  }
+
   const dateISO = String(data.get("date_iso") || "").trim() || new Date().toISOString().slice(0, 10);
   const [yy, mm] = dateISO.split("-");
   const savedId = await upsertArticle({
@@ -79,7 +99,7 @@ export async function POST(req: NextRequest) {
     date_iso: dateISO,
     description: String(data.get("description") || "").trim().slice(0, 300),
     reading_time: String(data.get("reading_time") || "").trim() || "4 min read",
-    img: normalizeImageUrl(String(data.get("img") || "")),
+    img,
     img_alt: String(data.get("img_alt") || "").trim().slice(0, 300),
     body_json: JSON.stringify(textToBody(bodyText)),
     published: data.get("published") ? 1 : 0,
